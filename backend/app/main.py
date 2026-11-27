@@ -2,11 +2,15 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
-from app.routers import health
+from app.routers import github, health
 
 settings = get_settings()
 
-app = FastAPI(title=settings.app_name, version=settings.app_version)
+app = FastAPI(
+    title=settings.app_name,
+    version=settings.app_version,
+    description="SEER - AI Code Review and Verification Engine",
+)
 
 app.add_middleware(
     CORSMiddleware,
@@ -16,4 +20,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(health.router)
+app.include_router(health.router, prefix="/api")
+app.include_router(github.router, prefix="/api/github")
+
+
+@app.get("/")
+async def root():
+    return {
+        "message": "Welcome to SEER API",
+        "docs": "/docs",
+    }
