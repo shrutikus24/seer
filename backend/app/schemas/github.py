@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 
@@ -29,6 +31,7 @@ class PullRequestMetadata(BaseModel):
     html_url: str
     base_branch: str
     head_branch: str
+    head_sha: str
     additions: int
     deletions: int
     changed_files: int
@@ -39,3 +42,28 @@ class PullRequestResponse(BaseModel):
     files: list[ChangedFile]
     files_returned: int
     analysis_ready: bool
+
+
+class SourceCodeFile(BaseModel):
+    filename: str
+    status: str
+    source_code: str | None = None
+    retrieval_status: Literal[
+        "retrieved",
+        "deleted",
+        "too_large",
+        "binary",
+        "unsupported",
+        "failed",
+    ]
+    error: str | None = None
+
+
+class SourceCodeResponse(BaseModel):
+    repository: str
+    pull_request_number: int
+    head_sha: str
+    files: list[SourceCodeFile]
+    files_retrieved: int
+    files_skipped: int
+    total_source_bytes: int
