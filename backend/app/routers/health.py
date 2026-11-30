@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import APIRouter
 from pydantic import BaseModel
@@ -24,7 +24,7 @@ def health() -> HealthResponse:
         status="ok",
         service=settings.app_name,
         version=settings.app_version,
-        timestamp=datetime.now(timezone.utc),
+        timestamp=datetime.now(UTC),
         github_configured=bool(settings.github_token),
         gemini_configured=bool(settings.gemini_api_key),
     )
